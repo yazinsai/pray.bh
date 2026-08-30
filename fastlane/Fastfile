@@ -71,8 +71,7 @@ platform :ios do
 end
 
 platform :android do
-  desc "Build signed AAB and upload to Play internal testing"
-  lane :internal do
+  private_lane :android_bundle do
     java_home = ENV["JAVA_HOME"]
     if java_home.nil? || java_home.empty?
       default_mac_jbr = "/Applications/Android Studio.app/Contents/jbr/Contents/Home"
@@ -81,7 +80,9 @@ platform :android do
 
     env_prefix = java_home ? "JAVA_HOME='#{java_home}' " : ""
     sh("cd '#{ANDROID_DIR}' && #{env_prefix}./gradlew :app:bundleRelease")
+  end
 
+  private_lane :play_upload do |options|
     json_key_path = ENV["GOOGLE_PLAY_JSON_KEY"] || File.join(ROOT_DIR, "fastlane/google-play-service-account.json")
     json_key_path = File.expand_path(json_key_path, ROOT_DIR)
 
@@ -89,7 +90,7 @@ platform :android do
       aab: ANDROID_AAB,
       package_name: "bh.pray.app",
       json_key: json_key_path,
-      track: ENV["PLAY_TRACK"] || "internal",
+      track: options[:track],
       release_status: ENV["PLAY_RELEASE_STATUS"] || "completed",
       skip_upload_metadata: true,
       skip_upload_images: true,
@@ -97,20 +98,20 @@ platform :android do
     )
   end
 
+  desc "Build signed AAB and upload to Play internal testing"
+  lane :internal do
+    android_bundle
+    play_upload(track: ENV["PLAY_TRACK"] || "internal")
+  end
+
+  desc "Build signed AAB and upload to Play closed testing (API track: alpha)"
+  lane :closed do
+    android_bundle
+    play_upload(track: ENV["PLAY_TRACK"] || "alpha")
+  end
+
   desc "Upload already-built AAB to Play internal testing"
   lane :upload do
-    json_key_path = ENV["GOOGLE_PLAY_JSON_KEY"] || File.join(ROOT_DIR, "fastlane/google-play-service-account.json")
-    json_key_path = File.expand_path(json_key_path, ROOT_DIR)
-
-    upload_to_play_store(
-      aab: ANDROID_AAB,
-      package_name: "bh.pray.app",
-      json_key: json_key_path,
-      track: ENV["PLAY_TRACK"] || "internal",
-      release_status: ENV["PLAY_RELEASE_STATUS"] || "completed",
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true
-    )
+    play_upload(track: ENV["PLAY_TRACK"] || "internal")
   end
 end

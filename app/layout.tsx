@@ -3,7 +3,7 @@ import "./globals.css"
 import { Inter, Amiri } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration"
-import { PWAInstallPrompt } from "@/components/pwa-install-prompt"
+import { NativeAppInviteLoader } from "@/components/native-app-invite-loader"
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" })
 const amiri = Amiri({
@@ -121,7 +121,7 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${amiri.variable}`}>
         <ServiceWorkerRegistration />
-        <PWAInstallPrompt />
+        <NativeAppInviteLoader />
         {children}
       </body>
     </html>

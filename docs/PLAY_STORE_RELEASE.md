@@ -267,6 +267,18 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradl
 
 Internal testing first is recommended.
 
+## Closed testers via Google Group
+
+Website visitors cannot enroll in Play Console. A public Google Group on the closed track is the self-serve path.
+
+1. Create a Google Group anyone on the web can join (no approval).
+2. Play Console → Testing → Closed testing → Testers → Google Groups → add that group.
+3. Ship a completed closed-track build: `npm run release:android:closed` (Play API track `alpha`).
+4. Group: `praybh-testers@googlegroups.com` — join URL in `lib/app-links.ts`. Play opt-in: `https://play.google.com/apps/testing/bh.pray.app`.
+5. Put the Play opt-in link in the group welcome so people who land on Groups first can still install.
+
+Closed-track testers count toward the 20 testers / 14 days production rule. Internal testers do not.
+
 ## Store listing checklist
 
 1. App name

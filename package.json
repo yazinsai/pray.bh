@@ -12,6 +12,7 @@
     "test:coverage": "jest --coverage",
     "release:ios": "fastlane ios beta",
     "release:android": "fastlane android internal",
+    "release:android:closed": "fastlane android closed",
     "release:all": "scripts/release-stores.sh all"
   },
   "dependencies": {
