@@ -4,16 +4,17 @@ import Combine
 /// Live Bahrain prayer countdown for the macOS menu bar.
 @MainActor
 final class MenuBarCountdownModel: ObservableObject {
-    static let imminentThresholdSeconds = 15 * 60
-    static let iqamahWindowSeconds = 5 * 60
+    static let imminentThresholdSeconds = 10 * 60
 
     @Published private(set) var response: PrayerTimesResponse = PrayerTimesLocal.today()
     @Published private(set) var now = Date()
     @Published private(set) var countdownText = "—"
     @Published private(set) var isUrgent = false
-    @Published private(set) var isIqamah = false
     @Published private(set) var highlightedPrayerKey: String = PrayerTimesLocal.today().nextPrayer.key
 
+    let prayerReached = PassthroughSubject<Void, Never>()
+    private var lastTick: Date?
+    private var celebratedPrayerIDs = Set<String>()
     private var timer: Timer?
 
     func start() {
@@ -38,30 +39,28 @@ final class MenuBarCountdownModel: ObservableObject {
         tick()
     }
 
-    private func tick() {
-        now = Date()
+    func tick(at date: Date = Date()) {
+        now = date
         response = PrayerTimesLocal.today(now: now)
         updateCountdown()
+        defer { lastTick = date }
+        // Ignore startup and long gaps (sleep/wake), rather than replaying old azans.
+        guard let previous = lastTick, date > previous,
+              date.timeIntervalSince(previous) <= 30 else { return }
+        let seconds = bahrainSecondsNow(from: date)
+        for prayer in response.prayers where prayer.key != "shurooq" {
+            let elapsed = seconds - timeToSeconds(prayer.time)
+            guard elapsed >= 0, elapsed < 30 else { continue }
+            let prayerDate = date.addingTimeInterval(-Double(elapsed))
+            let id = response.date + ":" + prayer.key
+            if previous < prayerDate, celebratedPrayerIDs.insert(id).inserted {
+                prayerReached.send()
+            }
+        }
     }
 
     private func updateCountdown() {
         let currentSeconds = bahrainSecondsNow(from: now)
-        let prayers = response.prayers
-
-        // Iqamah window: first N seconds after a prayer (or sunrise) time.
-        if let previous = previousPrayer(in: prayers, currentSeconds: currentSeconds) {
-            let previousSeconds = timeToSeconds(previous.time)
-            let elapsed = currentSeconds - previousSeconds
-            if elapsed >= 0, elapsed < Self.iqamahWindowSeconds {
-                isIqamah = true
-                isUrgent = true
-                highlightedPrayerKey = previous.key
-                countdownText = formatElapsed(elapsed)
-                return
-            }
-        }
-
-        isIqamah = false
         highlightedPrayerKey = response.nextPrayer.key
 
         let nextSeconds = timeToSeconds(response.nextPrayer.time)
@@ -70,13 +69,8 @@ final class MenuBarCountdownModel: ObservableObject {
             remaining += 24 * 3600
         }
 
-        isUrgent = remaining <= Self.imminentThresholdSeconds
+        isUrgent = remaining < Self.imminentThresholdSeconds
         countdownText = formatRemaining(remaining)
-    }
-
-    private func previousPrayer(in prayers: [Prayer], currentSeconds: Int) -> Prayer? {
-        let past = prayers.filter { timeToSeconds($0.time) <= currentSeconds }
-        return past.last
     }
 
     private func bahrainSecondsNow(from date: Date) -> Int {
@@ -94,19 +88,8 @@ final class MenuBarCountdownModel: ObservableObject {
     }
 
     private func formatRemaining(_ totalSeconds: Int) -> String {
-        let hours = totalSeconds / 3600
-        let minutes = (totalSeconds % 3600) / 60
-        let seconds = totalSeconds % 60
-        if hours > 0 {
-            return String(format: "%d:%02d", hours, minutes)
-        }
-        return String(format: "%d:%02d", minutes, seconds)
-    }
-
-    private func formatElapsed(_ totalSeconds: Int) -> String {
-        let minutes = totalSeconds / 60
-        let seconds = totalSeconds % 60
-        return String(format: "-%d:%02d", minutes, seconds)
+        let minutes = (totalSeconds + 59) / 60
+        return String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
 }
 

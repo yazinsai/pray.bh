@@ -3,7 +3,6 @@ import AppKit
 
 struct MenuBarPanelView: View {
     @ObservedObject var model: MenuBarCountdownModel
-    @Environment(\.openSettings) private var openSettings
 
     private var hijri: (day: String, month: String, year: String) {
         macHijriParts(from: model.now)
@@ -85,14 +84,12 @@ struct MenuBarPanelView: View {
 
     private var countdownBadge: some View {
         VStack(alignment: .trailing, spacing: 1) {
-            Text(model.isIqamah ? "IQAMAH" : "NEXT IN")
+            Text("NEXT IN")
                 .font(.system(size: 9, weight: .semibold))
                 .tracking(0.7)
                 .foregroundStyle(.tertiary)
 
-            Text(model.countdownText.hasPrefix("-")
-                ? String(model.countdownText.dropFirst())
-                : model.countdownText)
+            Text(model.countdownText)
                 .font(.system(size: 16, weight: .semibold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.primary.opacity(0.9))
         }
@@ -100,9 +97,14 @@ struct MenuBarPanelView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            PanelIconButton(symbol: "gearshape", help: "Settings") {
-                openSettings()
+            SettingsLink {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 22, height: 22)
             }
+            .buttonStyle(.plain)
+            .help("Settings")
 
             Spacer(minLength: 0)
 
