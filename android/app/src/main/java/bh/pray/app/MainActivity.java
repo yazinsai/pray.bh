@@ -5,6 +5,9 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -274,6 +277,8 @@ public class MainActivity extends Activity {
         prayerListContainer.setOrientation(LinearLayout.VERTICAL);
         root.addView(prayerListContainer, matchWrap());
 
+        root.addView(createQiblaCard(), matchWrap());
+
         scrollView.addView(root, new ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -440,6 +445,67 @@ public class MainActivity extends Activity {
         }
     }
 
+    private View createQiblaCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(getColor(R.color.hero_bg));
+        background.setCornerRadius(dp(18));
+        background.setStroke(dp(1), getColor(R.color.hero_border));
+        card.setBackground(background);
+
+        LinearLayout.LayoutParams cardParams = matchWrap();
+        cardParams.topMargin = dp(18);
+        card.setLayoutParams(cardParams);
+
+        TextView title = new TextView(this);
+        title.setText("Qibla direction");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        title.setTextColor(getColor(R.color.text_primary));
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        card.addView(title, wrapWrap());
+
+        QiblaCompassView compass = new QiblaCompassView(this);
+        LinearLayout.LayoutParams compassParams = new LinearLayout.LayoutParams(dp(220), dp(220));
+        compassParams.topMargin = dp(12);
+        compassParams.bottomMargin = dp(10);
+        card.addView(compass, compassParams);
+
+        TextView bearing = new TextView(this);
+        bearing.setText(
+            QiblaDirection.BAHRAIN_BEARING_DEGREES
+                + "° "
+                + QiblaDirection.BAHRAIN_CARDINAL
+                + " from True North"
+        );
+        bearing.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        bearing.setTextColor(getColor(R.color.brand_accent));
+        bearing.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        bearing.setFontFeatureSettings("tnum");
+        card.addView(bearing, wrapWrap());
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Bahrain fixed direction · no location access");
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        subtitle.setTextColor(getColor(R.color.text_secondary));
+        LinearLayout.LayoutParams subtitleParams = wrapWrap();
+        subtitleParams.topMargin = dp(4);
+        card.addView(subtitle, subtitleParams);
+
+        card.setContentDescription(
+            "Qibla direction for Bahrain: "
+                + QiblaDirection.BAHRAIN_DESCRIPTION
+                + ", "
+                + QiblaDirection.BAHRAIN_BEARING_DEGREES
+                + " degrees from true north. No location access."
+        );
+
+        return card;
+    }
+
     private int getIconDrawableRes(String key) {
         switch (key) {
             case "fajr":
@@ -477,5 +543,91 @@ public class MainActivity extends Activity {
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private final class QiblaCompassView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF circle = new RectF();
+
+        QiblaCompassView(Activity context) {
+            super(context);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float width = getWidth();
+            float height = getHeight();
+            float centerX = width / 2f;
+            float centerY = height / 2f;
+            float radius = Math.min(width, height) / 2f - dp(12);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(getColor(R.color.app_background));
+            canvas.drawCircle(centerX, centerY, radius, paint);
+
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1));
+            paint.setColor(getColor(R.color.hero_border));
+            canvas.drawCircle(centerX, centerY, radius, paint);
+
+            for (int degree = 0; degree < 360; degree += 15) {
+                double radians = Math.toRadians(degree - 90);
+                float outerX = centerX + (float) Math.cos(radians) * radius;
+                float outerY = centerY + (float) Math.sin(radians) * radius;
+                float innerRadius = radius - dp(degree % 45 == 0 ? 13 : 7);
+                float innerX = centerX + (float) Math.cos(radians) * innerRadius;
+                float innerY = centerY + (float) Math.sin(radians) * innerRadius;
+                paint.setStrokeWidth(dp(degree % 45 == 0 ? 2 : 1));
+                paint.setColor(getColor(degree % 45 == 0 ? R.color.text_secondary : R.color.divider_color));
+                canvas.drawLine(innerX, innerY, outerX, outerY, paint);
+            }
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setTextSize(dp(14));
+            paint.setColor(getColor(R.color.text_primary));
+            drawCompassLabel(canvas, "N", centerX, centerY, radius - dp(29), 0);
+            drawCompassLabel(canvas, "E", centerX, centerY, radius - dp(29), 90);
+            drawCompassLabel(canvas, "S", centerX, centerY, radius - dp(29), 180);
+            drawCompassLabel(canvas, "W", centerX, centerY, radius - dp(29), 270);
+
+            double qiblaRadians = Math.toRadians(QiblaDirection.BAHRAIN_BEARING_DEGREES - 90);
+            float arrowLength = radius - dp(48);
+            float arrowX = centerX + (float) Math.cos(qiblaRadians) * arrowLength;
+            float arrowY = centerY + (float) Math.sin(qiblaRadians) * arrowLength;
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeWidth(dp(4));
+            paint.setColor(getColor(R.color.brand_accent));
+            canvas.drawLine(centerX, centerY, arrowX, arrowY, paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(arrowX, arrowY, dp(6), paint);
+            canvas.drawCircle(centerX, centerY, dp(5), paint);
+
+            paint.setTextSize(dp(12));
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText("Kaaba", centerX, centerY + dp(32), paint);
+            paint.setTextSize(dp(20));
+            canvas.drawText(QiblaDirection.BAHRAIN_BEARING_DEGREES + "°", centerX, centerY - dp(8), paint);
+            paint.setStrokeCap(Paint.Cap.BUTT);
+        }
+
+        private void drawCompassLabel(
+            Canvas canvas,
+            String label,
+            float centerX,
+            float centerY,
+            float radius,
+            int degree
+        ) {
+            double radians = Math.toRadians(degree - 90);
+            float x = centerX + (float) Math.cos(radians) * radius;
+            float y = centerY + (float) Math.sin(radians) * radius + dp(5);
+            canvas.drawText(label, x, y, paint);
+        }
     }
 }

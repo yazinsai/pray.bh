@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08B604F0C75FAAD93D86D946 /* QiblaDirection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463C1BC1B287323FD9FB81A5 /* QiblaDirection.swift */; };
 		0A96878ABC9DD71ED960E013 /* onboarding_privacy.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 2DEFB8E79E43FB83671A3744 /* onboarding_privacy.mp4 */; };
 		1A04E613009FA367C20BDCE5 /* PrayerDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 670514CB6F9A9F6E9B59C3C7 /* PrayerDisplay.swift */; };
 		1AC40769CD3B0FEBA05F3623 /* PrayerNotificationManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B1D85023F63F2A809D3578 /* PrayerNotificationManagerTests.swift */; };
@@ -32,9 +33,11 @@
 		9D7ED565596C30347D59EDC1 /* WhatsAppShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337541FC64EE1707F9F6794F /* WhatsAppShare.swift */; };
 		AE1B07D5AC07396CB2413795 /* OnboardingCompletionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2D695161D29E533A05EB64 /* OnboardingCompletionStoreTests.swift */; };
 		B1D2FADE6A42D9D5F23F7AC1 /* onboarding_bahrain.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 10A6F35925945DB60449788B /* onboarding_bahrain.mp4 */; };
+		C1A9582F48439D8C3FED93DF /* QiblaDirectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217C4EA1BB6E1B07D4DA0056 /* QiblaDirectionTests.swift */; };
 		C22F90D00569D532096D9C01 /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64665105D9F57DA1C2A8A956 /* NotificationSettingsView.swift */; };
 		CD362264BA14E5044536C687 /* PrayBHWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8AD55E5421E313325B9348 /* PrayBHWidget.swift */; };
 		CEED4B1F07234B8820DDB8F4 /* PrayerNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C1F869BD9626F5BCB1805CF /* PrayerNotificationManager.swift */; };
+		ED3F0E2C21E22393F4DF1F81 /* QiblaDirection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463C1BC1B287323FD9FB81A5 /* QiblaDirection.swift */; };
 		F42C16B37ADEA2EE4F6FF565 /* PrayBHApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669EC81997331EEB946D7F2C /* PrayBHApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -74,11 +77,13 @@
 		10A6F35925945DB60449788B /* onboarding_bahrain.mp4 */ = {isa = PBXFileReference; path = onboarding_bahrain.mp4; sourceTree = "<group>"; };
 		1479BF0FBFA9C695816C6270 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		147EAB728CA10E2007F4DBCE /* PrayBHTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PrayBHTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		217C4EA1BB6E1B07D4DA0056 /* QiblaDirectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaDirectionTests.swift; sourceTree = "<group>"; };
 		28EE761BE2C67F3A00060CD5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		2BBB2C08D741DFE5765AFF53 /* PrayerNotificationSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerNotificationSettingsModel.swift; sourceTree = "<group>"; };
 		2DEFB8E79E43FB83671A3744 /* onboarding_privacy.mp4 */ = {isa = PBXFileReference; path = onboarding_privacy.mp4; sourceTree = "<group>"; };
 		337541FC64EE1707F9F6794F /* WhatsAppShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsAppShare.swift; sourceTree = "<group>"; };
 		3C1F869BD9626F5BCB1805CF /* PrayerNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerNotificationManager.swift; sourceTree = "<group>"; };
+		463C1BC1B287323FD9FB81A5 /* QiblaDirection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaDirection.swift; sourceTree = "<group>"; };
 		4AD7E46FA9CC14848FEC9227 /* PrayBH.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PrayBH.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C2D695161D29E533A05EB64 /* OnboardingCompletionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCompletionStoreTests.swift; sourceTree = "<group>"; };
 		64665105D9F57DA1C2A8A956 /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
@@ -151,6 +156,7 @@
 				5C2D695161D29E533A05EB64 /* OnboardingCompletionStoreTests.swift */,
 				B3B1D85023F63F2A809D3578 /* PrayerNotificationManagerTests.swift */,
 				67EA16205BD7B706575CB589 /* PrayerNotificationScheduleTests.swift */,
+				217C4EA1BB6E1B07D4DA0056 /* QiblaDirectionTests.swift */,
 			);
 			path = PrayBHTests;
 			sourceTree = "<group>";
@@ -182,6 +188,7 @@
 				670514CB6F9A9F6E9B59C3C7 /* PrayerDisplay.swift */,
 				98801591F0638FBE8948A3B2 /* PrayerTimesCalculator.swift */,
 				92E3568563782C93239A773B /* PrayerTimesLocal.swift */,
+				463C1BC1B287323FD9FB81A5 /* QiblaDirection.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -313,6 +320,7 @@
 				1A04E613009FA367C20BDCE5 /* PrayerDisplay.swift in Sources */,
 				5406E8DED7CF8BF67FBEF034 /* PrayerTimesCalculator.swift in Sources */,
 				1FC3891D74B6D61BEE29EC56 /* PrayerTimesLocal.swift in Sources */,
+				ED3F0E2C21E22393F4DF1F81 /* QiblaDirection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -323,6 +331,7 @@
 				AE1B07D5AC07396CB2413795 /* OnboardingCompletionStoreTests.swift in Sources */,
 				1AC40769CD3B0FEBA05F3623 /* PrayerNotificationManagerTests.swift in Sources */,
 				34A14D0FA1BEBC8E692FEC4D /* PrayerNotificationScheduleTests.swift in Sources */,
+				C1A9582F48439D8C3FED93DF /* QiblaDirectionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,6 +353,7 @@
 				3EC3251F1B1578D70994239B /* PrayerNotificationSettingsModel.swift in Sources */,
 				28A52E54D9DC6B015BCC6058 /* PrayerTimesCalculator.swift in Sources */,
 				47AED387E8CCD76A0605B2EA /* PrayerTimesLocal.swift in Sources */,
+				08B604F0C75FAAD93D86D946 /* QiblaDirection.swift in Sources */,
 				9D7ED565596C30347D59EDC1 /* WhatsAppShare.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -497,7 +507,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 88M2R3XJZH;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -557,7 +567,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 88M2R3XJZH;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

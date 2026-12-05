@@ -14,7 +14,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.NodeList;
 
 public class PrayerNotificationScheduleTest {
     private static final TimeZone BAHRAIN = TimeZone.getTimeZone("Asia/Bahrain");
@@ -229,6 +232,60 @@ public class PrayerNotificationScheduleTest {
         assertTrue(
             PrayerMaintenanceSchedule.isNeeded(new MemoryPreferences("isha"))
         );
+    }
+
+    @Test
+    public void widgetRefreshesWhenSystemConfigurationChanges() throws Exception {
+        Document manifest = DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder()
+            .parse(new java.io.File("src/main/AndroidManifest.xml"));
+        NodeList actions = manifest.getElementsByTagName("action");
+        int configurationChangedReceivers = 0;
+
+        for (int i = 0; i < actions.getLength(); i++) {
+            String actionName = actions.item(i).getAttributes()
+                .getNamedItem("android:name")
+                .getNodeValue();
+            if (PrayerTimesWidgetProvider.ACTION_CONFIGURATION_CHANGED.equals(actionName)) {
+                configurationChangedReceivers += 1;
+            }
+        }
+
+        assertEquals(2, configurationChangedReceivers);
+    }
+
+    @Test
+    public void widgetPickerOffersCompactAndLargeIconLayouts() throws Exception {
+        Document manifest = DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder()
+            .parse(new java.io.File("src/main/AndroidManifest.xml"));
+        NodeList metaData = manifest.getElementsByTagName("meta-data");
+        Set<String> widgetInfoResources = new HashSet<>();
+
+        for (int i = 0; i < metaData.getLength(); i++) {
+            if ("android.appwidget.provider".equals(
+                metaData.item(i).getAttributes().getNamedItem("android:name").getNodeValue()
+            )) {
+                widgetInfoResources.add(
+                    metaData.item(i).getAttributes().getNamedItem("android:resource").getNodeValue()
+                );
+            }
+        }
+
+        assertTrue(widgetInfoResources.contains("@xml/prayer_times_widget_info"));
+        assertTrue(widgetInfoResources.contains("@xml/prayer_times_large_widget_info"));
+    }
+
+    @Test
+    public void bahrainQiblaDirectionIsFixedWithoutLocationAccess() {
+        assertEquals(247, QiblaDirection.BAHRAIN_BEARING_DEGREES);
+        assertEquals("WSW", QiblaDirection.BAHRAIN_CARDINAL);
+        assertEquals("West-southwest", QiblaDirection.BAHRAIN_DESCRIPTION);
+    }
+
+    @Test
+    public void qiblaBearingFormulaNormalizesNorthboundRoutes() {
+        assertEquals(0, QiblaDirection.roundedBearing(0, 0, 1, 0));
     }
 
     private static Calendar at(String value) {

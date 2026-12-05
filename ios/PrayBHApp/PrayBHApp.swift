@@ -126,6 +126,7 @@ struct PrayerHomeView: View {
                         shareApp: { WhatsAppShare.shareApp() }
                     )
                     PrayerList(response: model.response, now: model.now)
+                    QiblaCard()
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
@@ -220,6 +221,94 @@ struct PrayerList: View {
                 }
             }
         }
+    }
+}
+
+struct QiblaCard: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("Qibla direction")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color(.label))
+
+            ZStack {
+                Circle()
+                    .fill(Color(.systemBackground))
+                Circle()
+                    .stroke(Brand.accent.opacity(0.2), lineWidth: 1)
+
+                ForEach(Array(stride(from: 0, to: 360, by: 15)), id: \.self) { degree in
+                    Capsule()
+                        .fill(degree.isMultiple(of: 45) ? Color(.secondaryLabel) : Color(.separator))
+                        .frame(width: degree.isMultiple(of: 45) ? 2 : 1, height: degree.isMultiple(of: 45) ? 13 : 7)
+                        .offset(y: -96)
+                        .rotationEffect(.degrees(Double(degree)))
+                }
+
+                compassLabel("N", y: -70)
+                compassLabel("E", x: 70)
+                compassLabel("S", y: 78)
+                compassLabel("W", x: -70)
+
+                QiblaNeedle()
+                    .stroke(Brand.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .frame(width: 116, height: 116)
+                    .rotationEffect(.degrees(Double(QiblaDirection.bahrainBearingDegrees)))
+
+                Circle()
+                    .fill(Brand.accent)
+                    .frame(width: 10, height: 10)
+
+                VStack(spacing: 3) {
+                    Text("\(QiblaDirection.bahrainBearingDegrees)°")
+                        .font(.title2.monospacedDigit().weight(.bold))
+                    Text("Kaaba")
+                        .font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(Brand.accent)
+                .offset(y: 24)
+            }
+            .frame(width: 220, height: 220)
+
+            Text("\(QiblaDirection.bahrainBearingDegrees)° \(QiblaDirection.bahrainCardinal) from True North")
+                .font(.title3.monospacedDigit().weight(.bold))
+                .foregroundStyle(Brand.accent)
+
+            Text("Bahrain fixed direction · no location access")
+                .font(.caption)
+                .foregroundStyle(Color(.secondaryLabel))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(16)
+        .background(Brand.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Brand.accent.opacity(0.18), lineWidth: 1)
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Qibla direction for Bahrain: \(QiblaDirection.bahrainDescription), \(QiblaDirection.bahrainBearingDegrees) degrees from true north. No location access.")
+    }
+
+    private func compassLabel(_ text: String, x: CGFloat = 0, y: CGFloat = 0) -> some View {
+        Text(text)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Color(.label))
+            .offset(x: x, y: y)
+    }
+}
+
+struct QiblaNeedle: Shape {
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let tip = CGPoint(x: rect.midX, y: rect.minY)
+        var path = Path()
+        path.move(to: center)
+        path.addLine(to: tip)
+        path.move(to: tip)
+        path.addLine(to: CGPoint(x: tip.x - 7, y: tip.y + 16))
+        path.move(to: tip)
+        path.addLine(to: CGPoint(x: tip.x + 7, y: tip.y + 16))
+        return path
     }
 }
 

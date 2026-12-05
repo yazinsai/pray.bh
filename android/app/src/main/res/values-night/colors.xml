@@ -23,6 +23,7 @@
     <color name="widget_header_text">#D0C69B45</color>
     <color name="widget_brand_text">#D0C69B45</color>
     <color name="widget_label_text">#E6FFFFFF</color>
+    <color name="widget_icon_text">#C8FFFFFF</color>
     <color name="widget_time_text">#F8FFFFFF</color>
     <color name="widget_active_text">#42EA5E</color>
     <color name="widget_chip_background">#42EA5E</color>

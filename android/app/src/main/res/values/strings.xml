@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">pray.bh</string>
     <string name="widget_name">Bahrain Prayer Times</string>
+    <string name="widget_large_name">Bahrain Prayer Times with Icons</string>
 </resources>

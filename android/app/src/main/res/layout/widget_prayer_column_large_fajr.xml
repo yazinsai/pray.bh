@@ -1,0 +1,59 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/fajr_marker"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/widget_large_marker_height"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="●"
+        android:textColor="@color/widget_active_text"
+        android:textSize="@dimen/widget_large_marker_text"
+        android:textStyle="bold"
+        android:visibility="invisible" />
+
+    <ImageView
+        android:id="@+id/fajr_icon"
+        android:layout_width="@dimen/widget_large_icon_size"
+        android:layout_height="@dimen/widget_large_icon_size"
+        android:layout_marginBottom="3dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_prayer_fajr"
+        android:tint="@color/widget_icon_text" />
+
+    <TextView
+        android:id="@+id/fajr_name"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/widget_large_name_height"
+        android:autoSizeMaxTextSize="@dimen/widget_large_name_text_max"
+        android:autoSizeMinTextSize="@dimen/widget_large_name_text_min"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="Fajr"
+        android:textColor="@color/widget_label_text"
+        android:textStyle="normal" />
+
+    <TextView
+        android:id="@+id/fajr_time"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/widget_large_time_height"
+        android:autoSizeMaxTextSize="@dimen/widget_large_time_text_max"
+        android:autoSizeMinTextSize="@dimen/widget_large_time_text_min"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="3:37"
+        android:textColor="@color/widget_time_text"
+        android:textStyle="bold" />
+</LinearLayout>
