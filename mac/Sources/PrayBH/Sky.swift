@@ -67,8 +67,8 @@ struct Sky: Equatable {
     }
 }
 
-/// Maps the day onto a gentle arc: above the horizon between sunrise and
-/// sunset, peaking at Dhuhr; a shallow dip below it overnight.
+/// Maps the day onto one smooth curve: above the horizon between sunrise and
+/// sunset, peaking midway between them (solar noon); a shallow dip overnight.
 struct SunPath {
     let day: PrayerDay
     let rect: CGRect
@@ -78,18 +78,16 @@ struct SunPath {
 
     private var sunrise: Double { Sky.minutes(day[.shurooq].date, from: day.start) }
     private var sunset: Double { Sky.minutes(day[.maghrib].date, from: day.start) }
-    private var noon: Double { Sky.minutes(day[.dhuhr].date, from: day.start) }
 
-    /// Elevation in -1…1 for minute-of-day `m`.
+    /// Elevation in -1…1 for minute-of-day `m`. A cosine of the hour angle, like
+    /// the real sun, so the curve crosses the horizon without a kink. Below the
+    /// horizon it keeps the same slope, then eases into the shallow `dip`.
     func elevation(_ m: Double) -> Double {
-        if m >= sunrise && m <= sunset {
-            // Split at Dhuhr so the peak sits exactly on solar noon.
-            let u = m <= noon ? (m - sunrise) / (noon - sunrise) * 0.5 : 0.5 + (m - noon) / (sunset - noon) * 0.5
-            return sin(.pi * u)
-        }
-        let night = 1440 - (sunset - sunrise)
-        let since = m > sunset ? m - sunset : m + 1440 - sunset
-        return -sin(.pi * since / night)
+        let noon = (sunrise + sunset) / 2
+        let c = cos(.pi * (sunset - sunrise) / 1440)
+        let h = cos(2 * .pi * (m - noon) / 1440) - c
+        if h >= 0 { return h / (1 - c) }
+        return -tanh(-h / (1 - c) * Double(rise / dip))
     }
 
     func point(_ m: Double) -> CGPoint {

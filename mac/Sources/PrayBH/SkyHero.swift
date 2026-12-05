@@ -26,7 +26,7 @@ struct SkyHero: View {
             .foregroundStyle(.white)
 
             DayArc(state: state, day: today, use24Hour: use24Hour)
-                .frame(height: 74)
+                .frame(height: 74 + DayArc.headroom)
                 .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(height: Self.height)
@@ -235,10 +235,14 @@ struct DayArc: View {
     let day: PrayerDay
     let use24Hour: Bool
 
+    /// Empty space above the arc so the noon sun's halo and caption aren't cut off.
+    static let headroom: CGFloat = 26
+
     var body: some View {
         Canvas { gc, size in
+            let arc = size.height - Self.headroom
             let path = SunPath(day: day, rect: CGRect(x: 0, y: 0, width: size.width, height: size.height),
-                               horizon: size.height * 0.64, rise: size.height * 0.5, dip: size.height * 0.22)
+                               horizon: Self.headroom + arc * 0.64, rise: arc * 0.5, dip: arc * 0.22)
             let nowM = min(1440, max(0, Sky.minutes(state.now, from: day.start)))
 
             // Ground below the horizon: a soft fall into shade, no hard band.
